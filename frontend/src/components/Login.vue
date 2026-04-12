@@ -46,13 +46,14 @@
     name: 'Login',
     data() {
       return {
+        base: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
         username: '',
         password: ''
       };
     },
     methods: {
       login() {
-        fetch('http://localhost:5000/login', {
+        fetch(`${this.base}/login`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'

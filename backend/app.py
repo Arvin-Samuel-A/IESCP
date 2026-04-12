@@ -2,6 +2,7 @@ from base64 import b64encode
 from hashlib import sha256, sha512
 from io import StringIO
 import json
+import os
 from random import random
 from sys import argv
 from flask import Flask
@@ -21,14 +22,25 @@ from sqlalchemy.engine import Engine
 
 @event.listens_for(Engine, "connect")
 def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON;")
-    cursor.close()
+    if dbapi_connection.__class__.__module__.startswith("sqlite3"):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON;")
+        cursor.close()
 
 app = Flask(__name__)
 CORS(app)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////mnt/c/Users/dell/OneDrive/Desktop/IITM/MAD-2/Project/Code/database/Database.sqlite3"
+database_url = os.getenv("DATABASE_URL", "sqlite:///database.sqlite3")
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db_schema = os.getenv("DB_SCHEMA", "").strip()
+if database_url.startswith("postgresql") and db_schema:
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "connect_args": {
+            "options": f"-csearch_path={db_schema},public"
+        }
+    }
 
 api = Api(app)
 db.init_app(app)
@@ -37,16 +49,16 @@ app.app_context().push()
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'arvin.samuela@gmail.com'
-app.config['MAIL_PASSWORD'] = "hhzhlitwhnjdshdk"
-app.config['MAIL_DEFAULT_SENDER'] = 'arvin.samuela@gmail.com'
+app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME', '')
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD', '')
+app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER', app.config['MAIL_USERNAME'])
 
 mail = Mail(app)
 
-app.config['broker_url'] = 'redis://localhost:6379/0'
-app.config['result_backend'] = 'redis://localhost:6379/0'
+app.config['broker_url'] = os.getenv('CELERY_BROKER_URL', 'redis://redis:6379/0')
+app.config['result_backend'] = os.getenv('CELERY_RESULT_BACKEND', os.getenv('CELERY_BROKER_URL', 'redis://redis:6379/0'))
 app.config['enable_utc'] = True
-app.config['timezone'] = 'Asia/Kolkata'
+app.config['timezone'] = os.getenv('CELERY_TIMEZONE', 'Asia/Kolkata')
 
 celery = Celery(app.name, broker=app.config['broker_url'])
 celery.conf.update(app.config)
@@ -647,22 +659,23 @@ class InfluencerHomePage(Resource):
             else:
                 db.session.delete(x)
 
+        response_data = {
+            "name": influencer.name,
+            "reach": influencer.reach,
+            "profile_pic": b64encode(influencer.profile_pic).decode(),
+            "earnings": influencer.earnings,
+            "is_flagged": influencer.is_flagged,
+            "industry": influencer.industry.name,
+            "active_campaigns": active_campaigns,
+            "new_requests": new_requests,
+            "instagram_id": influencer.instagram_id,
+            "contact": influencer.contact
+        }
+
         db.session.commit()
 
         def generate():
-            data = {
-                "name": influencer.name,
-                "reach": influencer.reach,
-                "profile_pic": b64encode(influencer.profile_pic).decode(),
-                "earnings": influencer.earnings,
-                "is_flagged": influencer.is_flagged,
-                "industry": influencer.industry.name,
-                "active_campaigns": active_campaigns,
-                "new_requests": new_requests,
-                "instagram_id": influencer.instagram_id,
-                "contact": influencer.contact
-            }
-            yield json.dumps(data)
+            yield json.dumps(response_data)
 
         return Response(
             stream_with_context(generate()),
@@ -912,19 +925,21 @@ class SponsorHomePage(Resource):
                 else:
                     db.session.delete(x)
 
+
+        data = {
+            "name": sponsor.name,
+            "is_flagged": sponsor.is_flagged,
+            "active_campaigns": active_campaigns,
+            "new_requests": new_requests,
+            "contact": sponsor.contact,
+            "profile_pic": b64encode(sponsor.profile_pic).decode(),
+            "budget": sponsor.budget,
+            "spent": sponsor.spent
+        }
+
         db.session.commit()
 
         def generate():
-            data = {
-                "name": sponsor.name,
-                "is_flagged": sponsor.is_flagged,
-                "active_campaigns": active_campaigns,
-                "new_requests": new_requests,
-                "contact": sponsor.contact,
-                "profile_pic": b64encode(sponsor.profile_pic).decode(),
-                "budget": sponsor.budget,
-                "spent": sponsor.spent
-            }
             yield json.dumps(data)
 
         return Response(
@@ -1355,7 +1370,11 @@ api.add_resource(SponsorStatsPage, "/sponsor/stats")
 api.add_resource(LogoutPage, "/logout")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", debug=True)
+    app.run(
+        host=os.getenv("FLASK_HOST", "0.0.0.0"),
+        port=int(os.getenv("FLASK_PORT", "5001")),
+        debug=os.getenv("FLASK_DEBUG", "1") == "1"
+    )
 
 
     

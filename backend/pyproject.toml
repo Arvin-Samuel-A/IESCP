@@ -1,0 +1,4 @@
+[tool.mutmut]
+paths_to_mutate = ["hashing.py"]
+tests_dir = []
+pytest_add_cli_args_test_selection = ["-m", "mutation", "tests/test_mutation_hashing.py"]
