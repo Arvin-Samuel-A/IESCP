@@ -31,7 +31,7 @@
     name: 'Admin',
     data() {
       return {
-        base: 'http://localhost:5000',
+        base: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
         navLinks: [
           { name: 'Home', action: () => this.$router.push('/admin/home') },
           { name: 'Find', action: () => this.$router.push('/admin/find') },

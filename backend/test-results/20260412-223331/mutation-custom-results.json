@@ -1,0 +1,53 @@
+{
+  "target": "/Users/arvinsamuela/Desktop/VIT/SE/IESCP/backend/hashing.py",
+  "elapsed_seconds": 0.656,
+  "totals": {
+    "killed": 2,
+    "survived": 3,
+    "invalid": 0,
+    "error": 0
+  },
+  "mutation_score_percent": 40.0,
+  "results": [
+    {
+      "id": "MUT001",
+      "description": "Change outer hash algorithm from sha512 to sha256",
+      "status": "killed",
+      "returncode": 1,
+      "stdout": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n__________________ test_hash_credentials_changes_with_inputs ___________________\n\n    @pytest.mark.mutation\n    def test_hash_credentials_changes_with_inputs():\n        from hashing import generate_password_hash\n    \n        base_hash = generate_password_hash(\"admin\", \"pass123\")\n    \n        assert base_hash != generate_password_hash(\"admin2\", \"pass123\")\n        assert base_hash != generate_password_hash(\"admin\", \"pass124\")\n>       assert len(base_hash) == 128\nE       AssertionError: assert 64 == 128\nE        +  where 64 = len('0fbb35f25aac38ad5142b148730811c3c1ef8ee528cd67fa618f6b1bb7ebc262')\n\ntests/test_mutation_hashing.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_mutation_hashing.py::test_hash_credentials_changes_with_inputs\n1 failed, 1 passed in 0.01s\n",
+      "stderr": ""
+    },
+    {
+      "id": "MUT002",
+      "description": "Change username middle slice",
+      "status": "survived",
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.00s\n",
+      "stderr": ""
+    },
+    {
+      "id": "MUT003",
+      "description": "Change password leading slice",
+      "status": "killed",
+      "returncode": 1,
+      "stdout": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n__________________ test_hash_credentials_changes_with_inputs ___________________\n\n    @pytest.mark.mutation\n    def test_hash_credentials_changes_with_inputs():\n        from hashing import generate_password_hash\n    \n        base_hash = generate_password_hash(\"admin\", \"pass123\")\n    \n        assert base_hash != generate_password_hash(\"admin2\", \"pass123\")\n>       assert base_hash != generate_password_hash(\"admin\", \"pass124\")\nE       AssertionError: assert '9bb5d6f953044138107bd88eaa80ac0880578fa12225de9f1ca515147e2d995eaccf7f8b2c8fda1aa083aa28080f9a2bfc35e11d9f65c66dc786cf94f11d7111' != '9bb5d6f953044138107bd88eaa80ac0880578fa12225de9f1ca515147e2d995eaccf7f8b2c8fda1aa083aa28080f9a2bfc35e11d9f65c66dc786cf94f11d7111'\nE        +  where '9bb5d6f953044138107bd88eaa80ac0880578fa12225de9f1ca515147e2d995eaccf7f8b2c8fda1aa083aa28080f9a2bfc35e11d9f65c66dc786cf94f11d7111' = <function generate_password_hash at 0x10b4928d0>('admin', 'pass124')\n\ntests/test_mutation_hashing.py:18: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_mutation_hashing.py::test_hash_credentials_changes_with_inputs\n1 failed, 1 passed in 0.01s\n",
+      "stderr": ""
+    },
+    {
+      "id": "MUT004",
+      "description": "Change credential encoding",
+      "status": "survived",
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.00s\n",
+      "stderr": ""
+    },
+    {
+      "id": "MUT005",
+      "description": "Drop final username prefix contribution",
+      "status": "survived",
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.00s\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -31,7 +31,7 @@
     name: 'Sponsor',
     data() {
       return {
-        base: 'http://localhost:5000',
+        base: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
         navLinks: [
           { name: 'Home', action: () => this.$router.push('/sponsor/home') },
           { name: 'Campaigns', action: () => this.$router.push('/sponsor/campaigns') },

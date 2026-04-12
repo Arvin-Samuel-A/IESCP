@@ -1,0 +1,7 @@
+target: /Users/arvinsamuela/Desktop/VIT/SE/IESCP/backend/hashing.py
+elapsed_seconds: 0.656
+killed: 2
+survived: 3
+invalid: 0
+error: 0
+mutation_score_percent: 40.0

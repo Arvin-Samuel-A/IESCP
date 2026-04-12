@@ -42,7 +42,7 @@ export default {
     },
     data() {
         return {
-            base: 'http://localhost:5000',
+            base: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
             modalVisible: false,
             modalType: '',
             modalData: {},
